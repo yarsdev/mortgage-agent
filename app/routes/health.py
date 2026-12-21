@@ -1,8 +1,7 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from app.core.config import Settings
-from app.db.pool import Database
+from app.deps import DbDep, SettingsDep
 
 router = APIRouter(prefix="/health", tags=["health"])
 
@@ -16,10 +15,7 @@ async def live() -> dict[str, str]:
     "/ready",
     responses={503: {"description": "Database is unavailable"}},
 )
-async def ready(request: Request) -> JSONResponse:
-    settings: Settings = request.app.state.settings
-    database: Database = request.app.state.db
-
+async def ready(settings: SettingsDep, database: DbDep) -> JSONResponse:
     if await database.ping(settings.db_ready_timeout_s):
         return JSONResponse({"status": "ok"})
     return JSONResponse({"status": "unavailable"}, status_code=503)

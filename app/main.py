@@ -6,7 +6,6 @@ from app.core.config import Settings, get_settings
 from app.core.logging import setup_logging
 from app.db.pool import Database
 from app.routes import health, loans
-from app.services.loans import LoanService
 
 
 @asynccontextmanager
@@ -14,7 +13,6 @@ async def lifespan(app: FastAPI):
     setup_logging()
     database = Database(app.state.settings)
     app.state.db = database
-    app.state.loan_service = LoanService(database)
     await database.open()
     try:
         yield
