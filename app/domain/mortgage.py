@@ -1,3 +1,4 @@
+from calendar import monthrange
 from dataclasses import dataclass, replace
 from datetime import date
 from enum import StrEnum
@@ -268,6 +269,22 @@ def apply_early_repayment(
         payments=paid_payments + future_payments,
         baseline_interest_minor_units=baseline.total_interest_minor_units,
     )
+
+
+def payment_date_in_month(year: int, month: int, payment_day: int) -> date:
+    """Resolve a monthly payment day to a date, clamping to the last day of the month."""
+    require_int("year", year)
+    require_int("month", month)
+    require_int("payment_day", payment_day)
+    if not 1 <= year <= 9999:
+        raise ValueError("year must be between 1 and 9999")
+    if not 1 <= month <= 12:
+        raise ValueError("month must be between 1 and 12")
+    if not 1 <= payment_day <= 31:
+        raise ValueError("payment_day must be between 1 and 31")
+
+    last_day = monthrange(year, month)[1]
+    return date(year, month, min(payment_day, last_day))
 
 
 def date_shift_interest_minor_units(

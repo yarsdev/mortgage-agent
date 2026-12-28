@@ -12,6 +12,7 @@ from app.domain.mortgage import (
     apply_early_repayment,
     build_annuity_schedule,
     date_shift_interest_minor_units,
+    payment_date_in_month,
 )
 
 REFERENCE_LOAN = LoanTerms(
@@ -152,6 +153,41 @@ def test_date_shift_in_leap_year_still_uses_365_days() -> None:
         from_date=date(2028, 10, 15),
         to_date=date(2028, 10, 20),
     ) == 164_384
+
+
+@pytest.mark.parametrize(
+    ("year", "month", "payment_day", "expected"),
+    [
+        (2026, 1, 31, date(2026, 1, 31)),
+        (2026, 4, 31, date(2026, 4, 30)),
+        (2027, 2, 31, date(2027, 2, 28)),
+        (2028, 2, 31, date(2028, 2, 29)),
+        (2027, 2, 29, date(2027, 2, 28)),
+        (2027, 2, 30, date(2027, 2, 28)),
+        (2026, 6, 15, date(2026, 6, 15)),
+    ],
+)
+def test_payment_date_in_month_clamps_to_month_end(
+    year: int, month: int, payment_day: int, expected: date
+) -> None:
+    assert payment_date_in_month(year, month, payment_day) == expected
+
+
+@pytest.mark.parametrize(
+    ("year", "month", "payment_day"),
+    [
+        (2026, 0, 15),
+        (2026, 13, 15),
+        (2026, 1, 0),
+        (2026, 1, 32),
+        (0, 1, 15),
+    ],
+)
+def test_payment_date_in_month_rejects_invalid_inputs(
+    year: int, month: int, payment_day: int
+) -> None:
+    with pytest.raises(ValueError):
+        payment_date_in_month(year, month, payment_day)
 
 
 @pytest.mark.parametrize(
