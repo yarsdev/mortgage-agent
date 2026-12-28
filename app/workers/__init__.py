@@ -1,1 +1,1 @@
-"""Worker entry points, including the future Temporal worker."""
+"""Точки входа воркеров, включая будущий воркер Temporal."""

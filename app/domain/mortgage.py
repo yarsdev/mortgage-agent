@@ -82,7 +82,7 @@ class PaymentSchedule:
 
 
 def annuity_payment_minor_units(terms: LoanTerms) -> MinorUnits:
-    """Exact annuity, rounded once to whole minor units."""
+    """Точный аннуитетный платёж, округляется один раз до целых minor units."""
     monthly_rate = terms.monthly_rate
     if monthly_rate == 0:
         return round_half_up(Fraction(terms.principal_minor_units, terms.term_months))
@@ -102,7 +102,7 @@ def _monthly_interest(balance_minor_units: MinorUnits, monthly_rate: Fraction) -
 
 
 def build_annuity_schedule(terms: LoanTerms) -> PaymentSchedule:
-    """Build an annuity schedule; the final payment closes the exact remaining balance."""
+    """Строит аннуитетный график; последний платёж закрывает точный остаток долга."""
     payment = annuity_payment_minor_units(terms)
     if payment <= 0:
         raise ValueError("Rounded annuity payment must be positive")
@@ -211,9 +211,9 @@ def apply_early_repayment(
     amount_minor_units: MinorUnits,
     strategy: RepaymentStrategy,
 ) -> EarlyRepaymentResult:
-    """Apply a principal prepayment immediately after a regular payment.
+    """Применяет досрочное погашение основного долга сразу после очередного платежа.
 
-    An amount larger than the outstanding balance is capped at that balance.
+    Сумма больше остатка долга ограничивается этим остатком.
     """
     require_int("after_payment_number", after_payment_number)
     require_int("amount_minor_units", amount_minor_units)
@@ -272,7 +272,7 @@ def apply_early_repayment(
 
 
 def payment_date_in_month(year: int, month: int, payment_day: int) -> date:
-    """Resolve a monthly payment day to a date, clamping to the last day of the month."""
+    """Преобразует день платежа в дату месяца, перенося на последний день месяца при необходимости."""
     require_int("year", year)
     require_int("month", month)
     require_int("payment_day", payment_day)
@@ -294,9 +294,9 @@ def date_shift_interest_minor_units(
     from_date: date,
     to_date: date,
 ) -> MinorUnits:
-    """Additional interest for moving a payment date from `from_date` to `to_date`.
+    """Дополнительные проценты за перенос даты платежа с `from_date` на `to_date`.
 
-    The whole interval is rounded once. The year is always 365 days.
+    Весь интервал округляется один раз. Год всегда считается как 365 дней.
     """
     require_int("balance_minor_units", balance_minor_units)
     require_int("annual_rate_bp", annual_rate_bp)

@@ -14,12 +14,14 @@ dependencies = [
     "pydantic-settings>=2.3",
     "structlog>=24.1",
     "uvicorn>=0.30",
+    "temporalio>=1.38.0",
 ]
 
 [dependency-groups]
 dev = [
     "httpx2>=0.27",
     "pytest>=8.3",
+    "ruff>=0.17.8",
 ]
 
 [tool.pytest.ini_options]
@@ -28,3 +30,10 @@ markers = [
     "integration: requires PostgreSQL from docker compose",
 ]
 addopts = "-ra -m 'not integration'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

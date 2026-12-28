@@ -1,4 +1,4 @@
-.PHONY: up up-ui down logs migrate run test test-integration
+.PHONY: up up-ui down logs migrate run worker test test-integration lint
 
 up:
 	docker compose up -d
@@ -18,8 +18,14 @@ migrate:
 run:
 	uv run uvicorn app.main:app --reload
 
+worker:
+	uv run python -m app.workers.temporal_worker
+
 test:
 	uv run pytest
 
 test-integration:
 	uv run pytest -m integration
+
+lint:
+	uv run ruff check .

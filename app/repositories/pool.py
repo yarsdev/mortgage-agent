@@ -24,7 +24,7 @@ class Database:
         return self._pool
 
     async def open(self) -> None:
-        # Do not block application startup on the database: readiness reports its state.
+        # Не блокируем старт приложения на подключении к БД: её состояние покажет readiness.
         await self._pool.open(wait=False)
 
     async def close(self) -> None:

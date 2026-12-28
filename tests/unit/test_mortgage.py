@@ -16,11 +16,11 @@ from app.domain.mortgage import (
 )
 
 REFERENCE_LOAN = LoanTerms(
-    principal_minor_units=500_000_000,  # 5 000 000.00 RUB
+    principal_minor_units=500_000_000,  # 5 000 000,00 руб.
     annual_rate_bp=1_200,  # 12%
     term_months=240,
 )
-PREPAYMENT = 50_000_000  # 500 000.00 RUB
+PREPAYMENT = 50_000_000  # 500 000,00 руб.
 
 
 def assert_consistent(result: EarlyRepaymentResult | None = None) -> None:
@@ -130,7 +130,7 @@ def test_date_shift_interest_matches_golden_number() -> None:
 
 
 def test_date_shift_interest_is_rounded_once_for_the_whole_interval() -> None:
-    # Daily rounding would give 32 877 * 5 = 164 385 and miss the reference.
+    # Посрочное округление дало бы 32 877 * 5 = 164 385 и не совпало бы с эталоном.
     assert date_shift_interest_minor_units(
         100_000_000,
         1_200,
@@ -146,7 +146,7 @@ def test_date_shift_interest_is_rounded_once_for_the_whole_interval() -> None:
 
 
 def test_date_shift_in_leap_year_still_uses_365_days() -> None:
-    # 2028 is a leap year, but the day-count convention is fixed at 365 days.
+    # 2028 год високосный, но соглашение о подсчёте дней фиксирует 365 дней.
     assert date_shift_interest_minor_units(
         100_000_000,
         1_200,

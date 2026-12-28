@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     llm_model: str = "gemma-4-e4b"
     llm_timeout_s: float = 120.0
     llm_max_retries: int = 3
+    confidence_threshold: float = Field(default=0.7, ge=0.0, le=1.0)
 
     database_url: str = "postgresql://mortgage:mortgage@localhost:5432/mortgage"
     db_pool_min_size: int = Field(default=1, ge=0)
@@ -21,7 +22,7 @@ class Settings(BaseSettings):
     db_pool_timeout_s: float = Field(default=5.0, gt=0)
     db_ready_timeout_s: float = Field(default=2.0, gt=0)
 
-    # Reserved for the workflow worker; the API does not connect to Temporal yet.
+    # Зарезервировано для воркера workflow; API пока не подключается к Temporal.
     temporal_host: str = "localhost:7233"
     temporal_task_queue: str = "mortgage-queue"
 

@@ -1,5 +1,7 @@
 import logging
+
 import structlog
+
 
 def setup_logging() -> None:
     logging.basicConfig(level=logging.INFO,  format="%(message)s")

@@ -1,4 +1,4 @@
-"""Seed five demo loans.
+"""Наполняет таблицу пятью демо-кредитами.
 
 Revision ID: 0002_seed_loans
 Revises: 0001_initial

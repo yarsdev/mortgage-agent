@@ -1,1 +1,1 @@
-"""HTTP routes; handlers delegate use cases to app.services."""
+"""HTTP-маршруты; обработчики делегируют сценарии в app.services."""

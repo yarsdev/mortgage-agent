@@ -1,4 +1,4 @@
-"""Create pgvector extension and loans table.
+"""Создаёт расширение pgvector и таблицу loans.
 
 Revision ID: 0001_initial
 Revises:
@@ -34,5 +34,5 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # The vector extension may be shared with other objects; do not drop it here.
+    # Расширение vector может использоваться другими объектами; не удаляем его здесь.
     op.execute("DROP TABLE loans")

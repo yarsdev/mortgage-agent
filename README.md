@@ -10,8 +10,9 @@
 ```bash
 cp .env.example .env   # опционально: значения по умолчанию совпадают с compose
 make up                # pgvector PostgreSQL + Temporal
-make migrate           # Alembic: расширение vector, таблица loans, 5 тестовых кредитов
+make migrate           # Alembic: расширение vector, таблицы loans и jobs, 5 тестовых кредитов
 make run               # http://localhost:8000, документация /docs
+make worker            # Temporal worker для заявлений на смену дня платежа
 ```
 
 Проверка:
@@ -23,10 +24,11 @@ curl http://localhost:8000/api/loans
 ```
 
 Temporal UI запускается отдельно: `make up-ui`, затем http://localhost:8233.
-Temporal пока используется только как инфраструктура: воркеров и workflow нет,
-поэтому readiness приложения проверяет только PostgreSQL. Клиент LLM и настройки
-для OpenAI Agents SDK уже подключены в `app/llm` и `app/core`; агенты и Temporal-
-процессы будут добавляться в слои `agents`, `services`, `temporal`, `workers`.
+Readiness приложения проверяет только PostgreSQL. Для обработки заявлений на смену
+дня платежа запустите воркер `make worker`: он выполняет workflow
+`PaymentDayChangeWorkflow`, который ждёт решения сотрудника и применяет его через
+Temporal update. Клиент LLM и разбор ответов модели находятся в `app/llm` и
+`app/services/agent_responses.py`.
 
 ## Сервисы compose
 
@@ -47,15 +49,18 @@ app/
   agents/            агенты и их взаимодействие
   core/              настройки и логирование
   llm/client.py      вызов LLM через OpenAI Agents SDK, таймаут и retry
-  routes/            HTTP: /health/live, /health/ready, /api/loans
-  routes/schemas.py  Pydantic-схемы ответов
+  agents/tools.py    инструменты агента: проверка и подача заявления
+  routes/            HTTP: health, loans, applications, jobs
+  routes/schemas.py  Pydantic-схемы запросов и ответов
   services/          use cases; routes не обращаются к SQL напрямую
-  temporal/          Temporal workflows и activities
-  workers/           entry points воркеров
-  db/pool.py         async-пул psycopg и ping для readiness
-  db/loans.py        SQL-запросы к loans
+  temporal/          Temporal workflows, activities и клиент
+  workers/           entry point Temporal worker
+  repositories/pool.py async-пул psycopg и ping для readiness
+  repositories/loans.py, repositories/jobs.py  SQL-запросы
   domain/money.py    точная арифметика и округление
   domain/mortgage.py график, досрочка, сдвиг даты
+  domain/applications.py правила смены дня платежа и статусы задач
+  llm/               вызов LLM и разбор JSON-ответа модели
 migrations/          Alembic-миграции (без ORM)
 tests/unit/          расчёты и health без Docker
 tests/integration/   чистая тестовая БД, миграции, API
@@ -78,6 +83,24 @@ tests/integration/   чистая тестовая БД, миграции, API
 - День платежа `payment_day` может быть от 1 до 31. Если в месяце нет такого дня
   (например, 31-е в феврале или апреле), дата платежа переносится на последний день
   месяца: 28 или 29 февраля, 30 апреля.
+
+## Заявления и агент
+
+- Смена дня платежа: новый день от 1 до 28, не совпадает с текущим, не чаще
+  одного раза в 12 календарных месяцев (по последнему одобренному заявлению).
+- `POST /applications/payment-day` с обязательным `Idempotency-Key` создаёт задачу
+  в `jobs` и запускает Temporal workflow; повтор с тем же ключом возвращает ту же
+  задачу, тот же ключ с другим телом — 409.
+- `GET /jobs/{id}` возвращает статус задачи, `POST /applications/{id}/decision`
+  принимает `{"approved": true|false, "comment": "...", "decided_by": "..."}` и
+  передаёт решение в workflow через update. Повторное решение — 409. После решения
+  итоговый статус сохраняется в `jobs`, а при одобрении обновляется `loans.payment_day`.
+- Ответ модели — JSON-объект `answer`, `amounts`, `confidence`, `needs_human`.
+  JSON можно окружать текстом. Ошибки разбора и суммы, которых нет в результатах
+  инструментов или вопросе клиента, возвращаются модели в том же диалоге; максимум
+  2 попытки, затем `needs_human = true`. Если `confidence` ниже
+  `CONFIDENCE_THRESHOLD`, задача тоже помечается `needs_human = true`.
+- Инструменты агента: `check_payment_day_change` и `submit_payment_day_change`.
 
 Эталонные значения закреплены тестами:
 
@@ -106,8 +129,9 @@ uv run alembic revision -m "add ..."
 ## Тесты
 
 ```bash
-make test               # unit, без Docker
+make test               # unit, без Docker и без вызовов модели
 make test-integration   # поднимает отдельную БД mortgage_test и удаляет её после тестов
+make lint               # ruff
 ```
 
 Integration-тесты требуют запущенный `postgres` из compose и права создавать базы.

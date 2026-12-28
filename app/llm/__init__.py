@@ -1,1 +1,1 @@
-"""LLM clients, model configuration and retry helpers."""
+"""Клиенты LLM, настройка модели и помощники для повторов."""

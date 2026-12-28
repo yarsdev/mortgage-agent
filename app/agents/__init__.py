@@ -1,1 +1,1 @@
-"""Agent definitions and orchestration built on OpenAI Agents SDK."""
+"""Описания агентов и оркестрация на базе OpenAI Agents SDK."""

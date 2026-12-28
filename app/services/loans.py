@@ -5,7 +5,7 @@ from app.repositories.pool import Database
 
 
 class LoanService:
-    """Use cases for reading loans; routes do not talk to SQL directly."""
+    """Сценарии чтения кредитов; маршруты не обращаются к SQL напрямую."""
 
     def __init__(self, database: Database) -> None:
         self._database = database

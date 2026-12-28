@@ -1,1 +1,1 @@
-"""Application use cases and orchestration between routes, workers and domain."""
+"""Сценарии приложения и оркестрация между маршрутами, воркерами и доменом."""

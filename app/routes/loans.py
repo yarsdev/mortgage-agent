@@ -2,8 +2,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 
-from app.repositories.loans import LoanRecord
 from app.deps import LoanServiceDep
+from app.repositories.loans import LoanRecord
 from app.routes.schemas import LoanResponse
 
 router = APIRouter(prefix="/api/loans", tags=["loans"])
