@@ -1,7 +1,7 @@
 from uuid import UUID
 
-from app.db.loans import LoanRecord, get_loan, list_loans
-from app.db.pool import Database
+from app.repositories.loans import LoanRecord, get_loan, list_loans
+from app.repositories.pool import Database
 
 
 class LoanService:

@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 
-from app.db.loans import LoanRecord
+from app.repositories.loans import LoanRecord
 from app.deps import LoanServiceDep
 from app.routes.schemas import LoanResponse
 

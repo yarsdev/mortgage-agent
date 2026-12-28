@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from app.core.config import Settings
-from app.db.pool import Database
+from app.repositories.pool import Database
 from app.services.loans import LoanService
 
 

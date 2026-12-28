@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from app.core.config import Settings, get_settings
 from app.core.logging import setup_logging
-from app.db.pool import Database
+from app.repositories.pool import Database
 from app.routes import health, loans
 
 
